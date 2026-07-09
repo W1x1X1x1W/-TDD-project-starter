@@ -75,3 +75,24 @@ def test_get_order_by_id_returns_empty_id(order_tracker):
     with pytest.raises(ValueError, match="Order ID is required."):
         order_tracker.get_order_by_id("")
 
+
+def test_update_order_status_successfully(order_tracker, mock_storage):
+    original_order = {
+        "order_id": "ORD008",
+        "item_name": "Keyboard",
+        "quantity": 1,
+        "customer_id": "CUST008",
+        "status": "pending",
+    }
+
+    mock_storage.get_order.return_value = original_order
+
+    updated_order = order_tracker.update_order_status("ORD008", "shipped")
+
+    mock_storage.get_order.assert_called_once_with("ORD008")
+    
+    assert updated_order["status"] == "shipped"
+    assert updated_order["status"] in order_tracker.VALID_STATUSES 
+
+    mock_storage.save_order.assert_called_once_with("ORD008", updated_order)
+

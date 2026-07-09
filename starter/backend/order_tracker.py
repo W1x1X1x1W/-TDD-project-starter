@@ -6,6 +6,9 @@ class OrderTracker:
     Manages customer orders, providing functionalities to add, update,
     and retrieve order information.
     """
+    #writing statuse so we validate them
+    VALID_STATUSES = {"pending", "processing", "shipped", "delivered", "cancelled"}
+
     def __init__(self, storage):
         required_methods = ['save_order', 'get_order', 'get_all_orders']
         for method in required_methods:
@@ -36,16 +39,24 @@ class OrderTracker:
             "status": status
         }
         self.storage.save_order(order_id, order)
-        pass
+        
 
     def get_order_by_id(self, order_id: str):
         if not order_id:
             raise ValueError("Order ID is required.")
         return self.storage.get_order(order_id)
-        pass
+        
 
     def update_order_status(self, order_id: str, new_status: str):
-        pass
+        order = self.storage.get_order(order_id)
+        if not order:
+            raise ValueError(f"Order with ID '{order_id}' not found.")
+        if new_status not in self.VALID_STATUSES:
+            raise ValueError(f"Status '{new_status}' is invalid.")
+        order["status"] = new_status
+        self.storage.save_order(order_id, order)
+        return order
+        
 
     def list_all_orders(self):
         pass
