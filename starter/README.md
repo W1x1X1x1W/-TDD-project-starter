@@ -1,25 +1,9 @@
 # Udatracker Starter Code
 
-This directory contains the starter code for the Udatracker project. The initial structure of directories and files is described below.
+## Reflection
 
-```
-.
-├── backend
-│   ├── __init__.py
-│   ├── app.py
-│   ├── in_memory_storage.py
-│   ├── order_tracker.py
-│   ├── requirements.txt
-│   └── tests
-│       ├── __init__.py
-│       ├── test_api.py
-│       └── test_order_tracker.py
-├── frontend
-│   ├── css
-│   │   └── style.css
-│   ├── index.html
-│   └── js
-│       └── script.js
-├── pytest.ini
-└── README.md
-```
+- I kept the business rules inside `OrderTracker` and made the Flask routes thin wrappers around it. That keeps validation, duplicate checks, and status updates testable without depending on HTTP.
+- A useful testing insight was that the first API failures clearly showed the route functions returning `None`. The failing tests made the next implementation step obvious: return JSON responses with the right status codes.
+- The unit tests also shaped the update logic. Copying the stored order before changing its status avoids accidental in-place mutation and makes the behavior easier to reason about.
+- If I continued the project, I would add persistent storage and a `DELETE` endpoint, then expand API tests for invalid request bodies and duplicate order responses.
+
