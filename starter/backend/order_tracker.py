@@ -59,7 +59,10 @@ class OrderTracker:
         
 
     def list_all_orders(self):
-        pass
+        all_orders = self.storage.get_all_orders()
+        
+        return list(all_orders.values())
+
 
     def list_orders_by_status(self, status: str):
         pass

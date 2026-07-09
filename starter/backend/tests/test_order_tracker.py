@@ -96,3 +96,14 @@ def test_update_order_status_successfully(order_tracker, mock_storage):
 
     mock_storage.save_order.assert_called_once_with("ORD008", updated_order)
 
+def test_list_all_orders_returns_all_orders(order_tracker, mock_storage):
+    mock_storage.get_all_orders.return_value = {
+        "ORD010": {"order_id": "ORD010", "status": "pending"},
+        "ORD011": {"order_id": "ORD011", "status": "shipped"},
+    }
+
+    orders = order_tracker.list_all_orders()
+
+    assert {"order_id": "ORD010", "status": "pending"} in orders
+    assert {"order_id": "ORD011", "status": "shipped"} in orders
+    assert len(orders) == 2
