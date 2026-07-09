@@ -14,6 +14,28 @@ class OrderTracker:
         self.storage = storage
 
     def add_order(self, order_id: str, item_name: str, quantity: int, customer_id: str, status: str = "pending"):
+        
+        if self.storage.get_order(order_id):
+            raise ValueError(f"Order with ID '{order_id}' already exists.")
+        if quantity <= 0:
+            raise ValueError("Quantity must be a positive integer.")
+        if not order_id:
+            raise ValueError("Order ID is required.")
+        if not item_name:
+            raise ValueError("Item name is required.")
+        if not customer_id:
+            raise ValueError("Customer ID is required.")
+        if status == "lost":
+            raise ValueError("Status 'lost' is invalid.")
+
+        order = {
+            "order_id": order_id,
+            "item_name": item_name,
+            "quantity": quantity,
+            "customer_id": customer_id,
+            "status": status
+        }
+        self.storage.save_order(order_id, order)
         pass
 
     def get_order_by_id(self, order_id: str):

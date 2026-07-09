@@ -27,3 +27,43 @@ def order_tracker(mock_storage):
 #
 # --- TODO: add test functions below this line ---
 #
+def test_add_order_successfully(order_tracker, mock_storage):
+        """Tests adding a new order with default 'pending' status."""
+        order_tracker.add_order("ORD001", "Laptop", 1, "CUST001")
+        
+        # We expect save_order to be called once
+        mock_storage.save_order.assert_called_once()
+
+def test_add_order_raises_error_if_exists(order_tracker, mock_storage):
+        """Tests that adding an order with a duplicate ID raises a ValueError."""
+        # Simulate that the storage finds an existing order
+        mock_storage.get_order.return_value = {"order_id": "ORD_EXISTING"}
+
+        with pytest.raises(ValueError, match="Order with ID 'ORD_EXISTING' already exists."):
+            order_tracker.add_order("ORD_EXISTING", "New Item", 1, "CUST001")
+
+def test_add_order_rejects_invalid_quantity(order_tracker, mock_storage):
+    with pytest.raises(ValueError, match="Quantity must be a positive integer."):
+        order_tracker.add_order("ORD003", "Tablet", -5, "CUST003")
+
+    mock_storage.save_order.assert_not_called()
+
+def test_add_order_rejects_missing_required_fields(order_tracker):
+    """Tests that adding an empty string raise an error."""
+    with pytest.raises(ValueError, match="Order ID is required."):
+        order_tracker.add_order("", "Laptop", 1, "CUST001")
+
+    with pytest.raises(ValueError, match="Item name is required."):
+        order_tracker.add_order("ORD004", "", 1, "CUST001")
+
+    with pytest.raises(ValueError, match="Customer ID is required."):
+        order_tracker.add_order("ORD005", "Laptop", 1, "")
+
+def test_add_order_rejects_invalid_initial_status(order_tracker, mock_storage):
+    with pytest.raises(ValueError, match="Status 'lost' is invalid."):
+        order_tracker.add_order("ORD006", "Laptop", 1, "CUST001", status="lost")
+
+    mock_storage.save_order.assert_not_called()
+
+
+
