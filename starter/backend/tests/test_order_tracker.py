@@ -65,5 +65,13 @@ def test_add_order_rejects_invalid_initial_status(order_tracker, mock_storage):
 
     mock_storage.save_order.assert_not_called()
 
+def test_get_order_by_id_returns_existing_order(order_tracker, mock_storage):
+    existing_order = {"order_id": "ORD007", "status": "pending"}
+    mock_storage.get_order.return_value = existing_order
 
+    assert order_tracker.get_order_by_id("ORD007") == existing_order
+
+def test_get_order_by_id_returns_empty_id(order_tracker):
+    with pytest.raises(ValueError, match="Order ID is required."):
+        order_tracker.get_order_by_id("")
 

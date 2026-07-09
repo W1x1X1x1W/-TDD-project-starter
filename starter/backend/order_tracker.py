@@ -39,6 +39,9 @@ class OrderTracker:
         pass
 
     def get_order_by_id(self, order_id: str):
+        if not order_id:
+            raise ValueError("Order ID is required.")
+        return self.storage.get_order(order_id)
         pass
 
     def update_order_status(self, order_id: str, new_status: str):
