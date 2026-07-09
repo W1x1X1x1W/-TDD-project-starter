@@ -65,4 +65,10 @@ class OrderTracker:
 
 
     def list_orders_by_status(self, status: str):
-        pass
+        if status not in self.VALID_STATUSES:
+            raise ValueError(f"Status '{status}' is invalid.")
+        all_orders = self.storage.get_all_orders()
+        filtered_orders = [order for order in all_orders.values() if order["status"] == status]
+        
+
+        return filtered_orders

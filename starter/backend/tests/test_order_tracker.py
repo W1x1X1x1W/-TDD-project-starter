@@ -107,3 +107,25 @@ def test_list_all_orders_returns_all_orders(order_tracker, mock_storage):
     assert {"order_id": "ORD010", "status": "pending"} in orders
     assert {"order_id": "ORD011", "status": "shipped"} in orders
     assert len(orders) == 2
+
+def test_list_orders_by_status_returns_matching_orders(order_tracker, mock_storage):
+    mock_storage.get_all_orders.return_value = {
+        "ORD012": {"order_id": "ORD012", "status": "pending"},
+        "ORD013": {"order_id": "ORD013", "status": "shipped"},
+        "ORD014": {"order_id": "ORD014", "status": "pending"},
+    }
+
+    orders = order_tracker.list_orders_by_status("pending")
+
+    assert orders == [
+        {"order_id": "ORD012", "status": "pending"},
+        {"order_id": "ORD014", "status": "pending"},
+    ]
+
+def test_list_orders_by_status_returns_empty_list_when_none_match(order_tracker, mock_storage):
+    mock_storage.get_all_orders.return_value = {
+        "ORD015": {"order_id": "ORD015", "status": "delivered"},
+    }
+
+    assert order_tracker.list_orders_by_status("cancelled") == []
+    
