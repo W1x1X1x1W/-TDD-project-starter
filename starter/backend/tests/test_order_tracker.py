@@ -75,6 +75,10 @@ def test_get_order_by_id_returns_empty_id(order_tracker):
     with pytest.raises(ValueError, match="Order ID is required."):
         order_tracker.get_order_by_id("")
 
+def test_get_order_by_id_returns_none_if_not_found(order_tracker, mock_storage):
+    mock_storage.get_order.return_value = None
+    assert order_tracker.get_order_by_id("NONEXISTENT") is None
+
 
 def test_update_order_status_successfully(order_tracker, mock_storage):
     original_order = {
@@ -95,6 +99,22 @@ def test_update_order_status_successfully(order_tracker, mock_storage):
     assert updated_order["status"] in order_tracker.VALID_STATUSES 
 
     mock_storage.save_order.assert_called_once_with("ORD008", updated_order)
+
+def test_update_order_status_rejects_nonexistent_order(order_tracker, mock_storage):
+    
+    mock_storage.get_order.return_value = None
+    
+    with pytest.raises(ValueError, match="Order with ID 'NONEXISTENT' not found."):
+        order_tracker.update_order_status("NONEXISTENT", "shipped")
+
+def test_update_order_status_rejects_invalid_status(order_tracker, mock_storage):
+
+    mock_storage.get_order.return_value = {"order_id": "ORD009", "status": "pending"}
+    
+    with pytest.raises(ValueError, match="Status 'unknown_status' is invalid."):
+        order_tracker.update_order_status("ORD009", "unknown_status")
+
+
 
 def test_list_all_orders_returns_all_orders(order_tracker, mock_storage):
     mock_storage.get_all_orders.return_value = {
